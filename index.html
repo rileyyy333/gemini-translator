@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
@@ -94,6 +94,50 @@
       font-size: 13px;
       color: #dce4f7;
       text-shadow: 0 1px 6px rgba(8, 13, 32, 0.65);
+    }
+
+    /* Interface language switcher */
+    .ui-lang {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ui-lang-icon {
+      padding: 0 4px 0 8px;
+      font-size: 15px;
+    }
+
+    .ui-lang-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .ui-lang-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .ui-lang-btn.active {
+      background: linear-gradient(135deg, #f59e42, #e56b55);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px -4px rgba(245, 158, 66, 0.5);
     }
 
     /* API Settings Bar */
@@ -766,33 +810,42 @@
       <div class="brand">
         <div class="brand-icon">🌐</div>
         <div class="brand-title">
-          <h1>Trợ lý dịch đa ngôn ngữ Gemini</h1>
-          <p>Dịch nhanh Tiếng Trung · Tiếng Việt · Tiếng Anh · Tiếng Khmer</p>
+          <h1 data-i18n="app_name">Trợ lý dịch đa ngôn ngữ Gemini</h1>
+          <p data-i18n="subtitle">Dịch nhanh Tiếng Trung · Tiếng Việt · Tiếng Anh · Tiếng Khmer</p>
         </div>
+      </div>
+
+      <!-- Interface language switcher -->
+      <div class="ui-lang" id="uiLangSwitch" role="group" data-i18n-aria="ui_lang_label" data-i18n-title="ui_lang_label">
+        <span class="ui-lang-icon" aria-hidden="true">🗣️</span>
+        <button type="button" class="ui-lang-btn" data-ui-lang="vi">Tiếng Việt</button>
+        <button type="button" class="ui-lang-btn" data-ui-lang="zh">中文</button>
+        <button type="button" class="ui-lang-btn" data-ui-lang="en">English</button>
       </div>
     </header>
 
-    <!-- Groq API Key & Model Config -->
-    <section class="api-bar" aria-label="Cài đặt Gemini API">
+    <!-- Gemini API Key & Model Config -->
+    <section class="api-bar" data-i18n-aria="api_settings">
       <div class="api-field">
         <label for="apiKey">Gemini API Key</label>
         <div class="input-wrap">
           <input
             type="password"
             id="apiKey"
+            data-i18n-placeholder="api_key_ph"
             placeholder="Dán Gemini API Key của bạn (chỉ lưu trên trình duyệt)"
             autocomplete="off"
           />
-          <button type="button" class="toggle-eye" id="toggleKeyBtn" title="Hiện/ẩn khóa">👁</button>
+          <button type="button" class="toggle-eye" id="toggleKeyBtn" data-i18n-title="toggle_key" title="Hiện/ẩn khóa">👁</button>
         </div>
       </div>
 
       <div class="model-field">
-        <label for="modelSelect">Mô hình</label>
+        <label for="modelSelect" data-i18n="model">Mô hình</label>
         <select id="modelSelect">
-          <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (Khuyên dùng · Nhanh)</option>
-          <option value="gemini-3-flash-preview">gemini-3-flash-preview (Chất lượng cao)</option>
-          <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Chính xác nhất)</option>
+          <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
+          <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+          <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview</option>
         </select>
       </div>
 
@@ -803,21 +856,21 @@
     <main class="translator-card">
       <!-- Language Selector Bar -->
       <div class="lang-bar">
-        <div class="lang-group source" id="sourceLangGroup" aria-label="Ngôn ngữ nguồn">
-          <button type="button" class="lang-pill active" data-lang="auto">Tự động phát hiện</button>
-          <button type="button" class="lang-pill" data-lang="zh">Tiếng Trung</button>
-          <button type="button" class="lang-pill" data-lang="vi">Tiếng Việt</button>
-          <button type="button" class="lang-pill" data-lang="en">Tiếng Anh</button>
-          <button type="button" class="lang-pill" data-lang="km">Tiếng Khmer</button>
+        <div class="lang-group source" id="sourceLangGroup" data-i18n-aria="source_lang">
+          <button type="button" class="lang-pill active" data-lang="auto" data-i18n="lang_auto">Tự động phát hiện</button>
+          <button type="button" class="lang-pill" data-lang="zh" data-i18n="lang_zh">Tiếng Trung</button>
+          <button type="button" class="lang-pill" data-lang="vi" data-i18n="lang_vi">Tiếng Việt</button>
+          <button type="button" class="lang-pill" data-lang="en" data-i18n="lang_en">Tiếng Anh</button>
+          <button type="button" class="lang-pill" data-lang="km" data-i18n="lang_km">Tiếng Khmer</button>
         </div>
 
-        <button type="button" class="swap-btn" id="swapBtn" title="Đổi ngôn ngữ">⇄</button>
+        <button type="button" class="swap-btn" id="swapBtn" data-i18n-title="swap" title="Đổi ngôn ngữ">⇄</button>
 
-        <div class="lang-group target" id="targetLangGroup" aria-label="Ngôn ngữ đích">
-          <button type="button" class="lang-pill" data-lang="zh">Tiếng Trung</button>
-          <button type="button" class="lang-pill active" data-lang="vi">Tiếng Việt</button>
-          <button type="button" class="lang-pill" data-lang="en">Tiếng Anh</button>
-          <button type="button" class="lang-pill" data-lang="km">Tiếng Khmer</button>
+        <div class="lang-group target" id="targetLangGroup" data-i18n-aria="target_lang">
+          <button type="button" class="lang-pill" data-lang="zh" data-i18n="lang_zh">Tiếng Trung</button>
+          <button type="button" class="lang-pill active" data-lang="vi" data-i18n="lang_vi">Tiếng Việt</button>
+          <button type="button" class="lang-pill" data-lang="en" data-i18n="lang_en">Tiếng Anh</button>
+          <button type="button" class="lang-pill" data-lang="km" data-i18n="lang_km">Tiếng Khmer</button>
         </div>
       </div>
 
@@ -825,26 +878,26 @@
       <div class="panes">
         <div class="pane pane-source" id="sourcePane">
           <div class="attach-box" id="attachBox" hidden>
-            <img id="attachThumb" class="attach-thumb" alt="Ảnh đính kèm" hidden />
+            <img id="attachThumb" class="attach-thumb" data-i18n-alt="attach_alt" alt="Ảnh đính kèm" hidden />
             <div class="attach-icon" id="attachIcon" hidden>📄</div>
             <div class="attach-info">
               <div class="attach-name" id="attachName"></div>
               <div class="attach-size" id="attachSize"></div>
             </div>
-            <button type="button" class="attach-remove" id="attachRemove" title="Bỏ tệp đính kèm">✕</button>
+            <button type="button" class="attach-remove" id="attachRemove" data-i18n-title="attach_remove" title="Bỏ tệp đính kèm">✕</button>
           </div>
           <textarea
             id="sourceText"
             placeholder="Nhập nội dung cần dịch, dán ảnh (Ctrl + V) hoặc kéo thả ảnh/tệp vào đây..."
           ></textarea>
-          <div class="drop-overlay">📥 Thả ảnh hoặc tệp vào đây để dịch</div>
+          <div class="drop-overlay" data-i18n="drop">📥 Thả ảnh hoặc tệp vào đây để dịch</div>
           <div class="pane-footer">
             <span class="meta-info" id="charCount">0 ký tự</span>
             <div class="pane-actions">
-              <button type="button" class="icon-btn" id="imageBtn" title="Dịch ảnh (JPG, PNG, WEBP...) — có thể dán ảnh bằng Ctrl + V">🖼️ Ảnh</button>
-              <button type="button" class="icon-btn" id="fileBtn" title="Dịch tệp: PDF, DOCX, TXT, MD, SRT, CSV">📄 Tệp</button>
-              <button type="button" class="icon-btn" id="speakSourceBtn" disabled>🔊 Đọc</button>
-              <button type="button" class="icon-btn" id="clearBtn" disabled>✕ Xóa</button>
+              <button type="button" class="icon-btn" id="imageBtn" data-i18n="image_btn" data-i18n-title="image_tip">🖼️ Ảnh</button>
+              <button type="button" class="icon-btn" id="fileBtn" data-i18n="file_btn" data-i18n-title="file_tip">📄 Tệp</button>
+              <button type="button" class="icon-btn" id="speakSourceBtn" data-i18n="speak" disabled>🔊 Đọc</button>
+              <button type="button" class="icon-btn" id="clearBtn" data-i18n="clear" disabled>✕ Xóa</button>
             </div>
           </div>
           <input type="file" id="imageInput" accept="image/*" hidden />
@@ -856,9 +909,9 @@
           <div class="pane-footer">
             <span class="meta-info" id="detectedHint">Sẵn sàng</span>
             <div class="pane-actions">
-              <button type="button" class="icon-btn" id="speakTargetBtn" disabled>🔊 Đọc</button>
-              <button type="button" class="icon-btn" id="copyBtn" disabled>📋 Sao chép</button>
-              <button type="button" class="icon-btn" id="downloadBtn" disabled title="Tải bản dịch về dạng .txt">⬇ Tải về</button>
+              <button type="button" class="icon-btn" id="speakTargetBtn" data-i18n="speak" disabled>🔊 Đọc</button>
+              <button type="button" class="icon-btn" id="copyBtn" data-i18n="copy" disabled>📋 Sao chép</button>
+              <button type="button" class="icon-btn" id="downloadBtn" data-i18n="download" data-i18n-title="download_tip" disabled>⬇ Tải về</button>
             </div>
           </div>
         </div>
@@ -867,16 +920,16 @@
       <!-- Action Bar -->
       <div class="action-bar">
         <div class="tone-group" id="toneGroup">
-          <span class="tone-label">Phong cách dịch:</span>
-          <button type="button" class="tone-pill active" data-tone="natural">Tự nhiên</button>
-          <button type="button" class="tone-pill" data-tone="formal">Trang trọng</button>
-          <button type="button" class="tone-pill" data-tone="casual">Giao tiếp</button>
+          <span class="tone-label" data-i18n="tone_label">Phong cách dịch:</span>
+          <button type="button" class="tone-pill active" data-tone="natural" data-i18n="tone_natural">Tự nhiên</button>
+          <button type="button" class="tone-pill" data-tone="formal" data-i18n="tone_formal">Trang trọng</button>
+          <button type="button" class="tone-pill" data-tone="casual" data-i18n="tone_casual">Giao tiếp</button>
         </div>
 
         <div class="action-right">
-          <label class="auto-toggle" title="Tự động dịch sau khi ngừng gõ khoảng 0,7 giây">
+          <label class="auto-toggle" data-i18n-title="auto_tip" title="Tự động dịch sau khi ngừng gõ khoảng 0,7 giây">
             <input type="checkbox" id="autoTranslateToggle" checked />
-            <span>⚡ Tự động dịch</span>
+            <span data-i18n="auto_label">⚡ Tự động dịch</span>
           </label>
           <button type="button" class="translate-btn" id="translateBtn">
             <span class="spinner"></span>
@@ -892,8 +945,8 @@
     <!-- Recent History -->
     <section class="history-section" id="historySection" style="display: none;">
       <div class="history-header">
-        <h2>Lịch sử dịch gần đây</h2>
-        <button type="button" class="icon-btn" id="clearHistoryBtn">Xóa lịch sử</button>
+        <h2 data-i18n="history_title">Lịch sử dịch gần đây</h2>
+        <button type="button" class="icon-btn" id="clearHistoryBtn" data-i18n="history_clear">Xóa lịch sử</button>
       </div>
       <div class="history-list" id="historyList"></div>
     </section>
@@ -901,21 +954,275 @@
 
   <script>
     (function () {
-      const LANG_NAMES = {
-        auto: 'Tự động nhận diện (có thể là Tiếng Trung, Tiếng Việt, Tiếng Anh hoặc Tiếng Khmer)',
-        zh: 'Tiếng Trung (简体中文)',
-        vi: 'Tiếng Việt (Vietnamese)',
-        en: 'Tiếng Anh (English)',
-        km: 'Tiếng Khmer (ភាសាខ្មែរ)'
+      // ===== Interface language (i18n) =====
+      const I18N = {
+        vi: {
+          title: 'Trợ lý dịch đa ngôn ngữ Gemini · Trung / Việt / Anh / Khmer',
+          app_name: 'Trợ lý dịch đa ngôn ngữ Gemini',
+          subtitle: 'Dịch nhanh Tiếng Trung · Tiếng Việt · Tiếng Anh · Tiếng Khmer',
+          ui_lang_label: 'Ngôn ngữ giao diện',
+          api_settings: 'Cài đặt Gemini API',
+          api_key_ph: 'Dán Gemini API Key của bạn (chỉ lưu trên trình duyệt)',
+          toggle_key: 'Hiện/ẩn khóa',
+          model: 'Mô hình',
+          model_rec_fast: 'Khuyên dùng · Nhanh',
+          model_quality: 'Chất lượng cao',
+          model_best: 'Chính xác nhất',
+          key_ready: 'API Key đã sẵn sàng',
+          key_missing: 'Chưa nhập Key',
+          source_lang: 'Ngôn ngữ nguồn',
+          target_lang: 'Ngôn ngữ đích',
+          lang_auto: 'Tự động phát hiện',
+          lang_auto_short: 'Tự động',
+          lang_zh: 'Tiếng Trung',
+          lang_vi: 'Tiếng Việt',
+          lang_en: 'Tiếng Anh',
+          lang_km: 'Tiếng Khmer',
+          swap: 'Đổi ngôn ngữ',
+          attach_alt: 'Ảnh đính kèm',
+          attach_remove: 'Bỏ tệp đính kèm',
+          source_ph: 'Nhập nội dung cần dịch, dán ảnh (Ctrl + V) hoặc kéo thả ảnh/tệp vào đây...',
+          note_ph: '(Tùy chọn) Thêm ghi chú cho ảnh/tệp, ví dụ: chỉ dịch phần tiêu đề...',
+          drop: '📥 Thả ảnh hoặc tệp vào đây để dịch',
+          chars: '{n} ký tự',
+          image_btn: '🖼️ Ảnh',
+          image_tip: 'Dịch ảnh (JPG, PNG, WEBP...) — có thể dán ảnh bằng Ctrl + V',
+          file_btn: '📄 Tệp',
+          file_tip: 'Dịch tệp: PDF, DOCX, TXT, MD, SRT, CSV',
+          speak: '🔊 Đọc',
+          clear: '✕ Xóa',
+          output_ph: 'Bản dịch sẽ hiển thị tại đây...',
+          output_swap_ph: 'Nhấn "Dịch ngay" để xem kết quả...',
+          copy: '📋 Sao chép',
+          copied: '✓ Đã sao chép',
+          download: '⬇ Tải về',
+          download_tip: 'Tải bản dịch về dạng .txt',
+          tone_label: 'Phong cách dịch:',
+          tone_natural: 'Tự nhiên',
+          tone_formal: 'Trang trọng',
+          tone_casual: 'Giao tiếp',
+          auto_tip: 'Tự động dịch sau khi ngừng gõ khoảng 0,7 giây',
+          auto_label: '⚡ Tự động dịch',
+          translate: 'Dịch ngay',
+          translating: 'Đang dịch...',
+          history_title: 'Lịch sử dịch gần đây',
+          history_clear: 'Xóa lịch sử',
+          hint_ready: 'Sẵn sàng',
+          hint_need_key: 'Vui lòng nhập Gemini API Key trước',
+          hint_typing: 'Đang nhập, sẽ tự động dịch khi ngừng gõ...',
+          hint_reading: 'Đang đọc tệp: {name}...',
+          hint_read_fail: 'Đọc tệp thất bại',
+          hint_translating: 'Đang dịch bằng Gemini...',
+          hint_ocr_image: 'Đang nhận dạng và dịch ảnh...',
+          hint_ocr_pdf: 'Đang nhận dạng và dịch tệp PDF...',
+          hint_done: '{from} → {to} · {model}',
+          hint_history: '{from} → {to}',
+          hint_fail: 'Dịch thất bại',
+          kind_image: 'Ảnh',
+          err_read: 'Không đọc được tệp.',
+          err_img_big: 'Ảnh quá lớn (tối đa 15 MB).',
+          err_img_decode: 'Không đọc được ảnh này, vui lòng thử ảnh JPG hoặc PNG.',
+          err_jszip: 'Không tải được thư viện đọc DOCX, vui lòng kiểm tra kết nối mạng.',
+          err_docx: 'Tệp DOCX không hợp lệ.',
+          err_pdf_big: 'Tệp PDF quá lớn (tối đa 15 MB).',
+          err_doc_old: 'Tệp .doc (Word cũ) chưa được hỗ trợ. Vui lòng lưu lại dưới dạng .docx hoặc PDF.',
+          err_format: 'Định dạng chưa được hỗ trợ. Hỗ trợ: ảnh (JPG, PNG, WEBP...), PDF, DOCX, TXT, MD, SRT, CSV.',
+          err_empty_file: 'Không tìm thấy nội dung văn bản trong tệp này.',
+          err_copy: 'Sao chép thất bại, vui lòng bôi đen và sao chép thủ công.',
+          err_tts: 'Trình duyệt hiện tại không hỗ trợ đọc văn bản.',
+          err_need_key: 'Vui lòng nhập Gemini API Key ở phía trên.',
+          err_need_input: 'Vui lòng nhập nội dung cần dịch, hoặc chọn ảnh/tệp.',
+          err_request: 'Yêu cầu thất bại ({status})',
+          err_empty_result: 'Gemini không trả về bản dịch hợp lệ, vui lòng thử lại.',
+          err_translate: 'Lỗi dịch: {msg}'
+        },
+        zh: {
+          title: 'Gemini 多语翻译助手 · 中 / 越 / 英 / 柬',
+          app_name: 'Gemini 多语翻译助手',
+          subtitle: '中文 · 越南语 · 英语 · 柬埔寨语 轻松互译',
+          ui_lang_label: '界面语言',
+          api_settings: 'Gemini API 设置',
+          api_key_ph: '粘贴你的 Gemini API Key（仅保存在本地浏览器）',
+          toggle_key: '显示/隐藏密钥',
+          model: '模型',
+          model_rec_fast: '推荐 · 快速',
+          model_quality: '高质量',
+          model_best: '最准确',
+          key_ready: 'API Key 已就绪',
+          key_missing: '未填写 Key',
+          source_lang: '源语言',
+          target_lang: '目标语言',
+          lang_auto: '自动检测',
+          lang_auto_short: '自动',
+          lang_zh: '中文',
+          lang_vi: '越南语',
+          lang_en: '英语',
+          lang_km: '柬埔寨语',
+          swap: '交换语言',
+          attach_alt: '附件图片',
+          attach_remove: '移除附件',
+          source_ph: '输入要翻译的内容，可粘贴图片（Ctrl + V），或把图片/文件拖到这里...',
+          note_ph: '（可选）给图片/文件加备注，例如：只翻译标题...',
+          drop: '📥 把图片或文件放到这里翻译',
+          chars: '{n} 字',
+          image_btn: '🖼️ 图片',
+          image_tip: '翻译图片（JPG、PNG、WEBP…）— 也可以用 Ctrl + V 粘贴图片',
+          file_btn: '📄 文件',
+          file_tip: '翻译文件：PDF、DOCX、TXT、MD、SRT、CSV',
+          speak: '🔊 朗读',
+          clear: '✕ 清空',
+          output_ph: '翻译结果将显示在这里...',
+          output_swap_ph: '点击“立即翻译”查看结果...',
+          copy: '📋 复制',
+          copied: '✓ 已复制',
+          download: '⬇ 下载',
+          download_tip: '把译文下载为 .txt 文件',
+          tone_label: '翻译风格：',
+          tone_natural: '自然地道',
+          tone_formal: '商务正式',
+          tone_casual: '日常口语',
+          auto_tip: '输入停顿约 0.7 秒后自动翻译',
+          auto_label: '⚡ 停顿自动翻译',
+          translate: '立即翻译',
+          translating: '翻译中...',
+          history_title: '最近翻译记录',
+          history_clear: '清空记录',
+          hint_ready: '准备就绪',
+          hint_need_key: '请先填写 Gemini API Key',
+          hint_typing: '输入中，停顿后自动翻译...',
+          hint_reading: '正在读取文件：{name}...',
+          hint_read_fail: '读取文件失败',
+          hint_translating: '正在调用 Gemini 翻译...',
+          hint_ocr_image: '正在识别并翻译图片...',
+          hint_ocr_pdf: '正在识别并翻译 PDF...',
+          hint_done: '{from} → {to} · {model}',
+          hint_history: '{from} → {to}',
+          hint_fail: '翻译失败',
+          kind_image: '图片',
+          err_read: '无法读取文件。',
+          err_img_big: '图片太大（最大 15 MB）。',
+          err_img_decode: '无法读取这张图片，请换成 JPG 或 PNG。',
+          err_jszip: '无法加载 DOCX 读取工具，请检查网络。',
+          err_docx: 'DOCX 文件无效。',
+          err_pdf_big: 'PDF 文件太大（最大 15 MB）。',
+          err_doc_old: '暂不支持旧版 Word（.doc），请另存为 .docx 或 PDF。',
+          err_format: '不支持这种格式。支持：图片（JPG、PNG、WEBP…）、PDF、DOCX、TXT、MD、SRT、CSV。',
+          err_empty_file: '这个文件里没有找到文字内容。',
+          err_copy: '复制失败，请手动选中文本复制。',
+          err_tts: '当前浏览器不支持语音朗读。',
+          err_need_key: '请先在上方填写 Gemini API Key。',
+          err_need_input: '请输入要翻译的内容，或选择图片/文件。',
+          err_request: '请求失败（{status}）',
+          err_empty_result: 'Gemini 没有返回有效译文，请重试。',
+          err_translate: '翻译出错：{msg}'
+        },
+        en: {
+          title: 'Gemini Multilingual Translator · Chinese / Vietnamese / English / Khmer',
+          app_name: 'Gemini Multilingual Translator',
+          subtitle: 'Translate between Chinese · Vietnamese · English · Khmer',
+          ui_lang_label: 'Interface language',
+          api_settings: 'Gemini API settings',
+          api_key_ph: 'Paste your Gemini API Key (stored only in this browser)',
+          toggle_key: 'Show/hide key',
+          model: 'Model',
+          model_rec_fast: 'Recommended · Fast',
+          model_quality: 'High quality',
+          model_best: 'Most accurate',
+          key_ready: 'API Key ready',
+          key_missing: 'No key yet',
+          source_lang: 'Source language',
+          target_lang: 'Target language',
+          lang_auto: 'Detect language',
+          lang_auto_short: 'Auto',
+          lang_zh: 'Chinese',
+          lang_vi: 'Vietnamese',
+          lang_en: 'English',
+          lang_km: 'Khmer',
+          swap: 'Swap languages',
+          attach_alt: 'Attached image',
+          attach_remove: 'Remove attachment',
+          source_ph: 'Type text to translate, paste an image (Ctrl + V), or drop an image/file here...',
+          note_ph: '(Optional) Add a note for the image/file, e.g. translate only the headings...',
+          drop: '📥 Drop an image or file here to translate',
+          chars: '{n} characters',
+          image_btn: '🖼️ Image',
+          image_tip: 'Translate an image (JPG, PNG, WEBP...) — you can also paste one with Ctrl + V',
+          file_btn: '📄 File',
+          file_tip: 'Translate a file: PDF, DOCX, TXT, MD, SRT, CSV',
+          speak: '🔊 Listen',
+          clear: '✕ Clear',
+          output_ph: 'The translation will appear here...',
+          output_swap_ph: 'Click "Translate" to see the result...',
+          copy: '📋 Copy',
+          copied: '✓ Copied',
+          download: '⬇ Download',
+          download_tip: 'Download the translation as a .txt file',
+          tone_label: 'Style:',
+          tone_natural: 'Natural',
+          tone_formal: 'Formal',
+          tone_casual: 'Casual',
+          auto_tip: 'Translates automatically about 0.7 seconds after you stop typing',
+          auto_label: '⚡ Auto-translate',
+          translate: 'Translate',
+          translating: 'Translating...',
+          history_title: 'Recent translations',
+          history_clear: 'Clear history',
+          hint_ready: 'Ready',
+          hint_need_key: 'Please enter your Gemini API Key first',
+          hint_typing: 'Typing... will translate when you pause',
+          hint_reading: 'Reading file: {name}...',
+          hint_read_fail: "Couldn't read the file",
+          hint_translating: 'Translating with Gemini...',
+          hint_ocr_image: 'Reading and translating the image...',
+          hint_ocr_pdf: 'Reading and translating the PDF...',
+          hint_done: '{from} → {to} · {model}',
+          hint_history: '{from} → {to}',
+          hint_fail: 'Translation failed',
+          kind_image: 'Image',
+          err_read: "Couldn't read the file.",
+          err_img_big: 'The image is too large (max 15 MB).',
+          err_img_decode: "Couldn't read this image. Please try a JPG or PNG.",
+          err_jszip: "Couldn't load the DOCX reader. Please check your internet connection.",
+          err_docx: 'Invalid DOCX file.',
+          err_pdf_big: 'The PDF is too large (max 15 MB).',
+          err_doc_old: 'Old Word files (.doc) are not supported. Please save as .docx or PDF.',
+          err_format: 'Unsupported format. Supported: images (JPG, PNG, WEBP...), PDF, DOCX, TXT, MD, SRT, CSV.',
+          err_empty_file: 'No text was found in this file.',
+          err_copy: 'Copy failed. Please select the text and copy it manually.',
+          err_tts: "This browser doesn't support text-to-speech.",
+          err_need_key: 'Please enter your Gemini API Key above.',
+          err_need_input: 'Please enter text to translate, or choose an image/file.',
+          err_request: 'Request failed ({status})',
+          err_empty_result: 'Gemini returned no translation. Please try again.',
+          err_translate: 'Translation error: {msg}'
+        }
       };
 
-      const LANG_SHORT = {
-        auto: 'Tự động',
-        zh: 'Tiếng Trung',
-        vi: 'Tiếng Việt',
-        en: 'Tiếng Anh',
-        km: 'Tiếng Khmer'
+      const UI_LANGS = ['vi', 'zh', 'en'];
+      const HTML_LANG = { vi: 'vi', zh: 'zh-CN', en: 'en' };
+      let uiLang = localStorage.getItem('ui_lang');
+      if (!UI_LANGS.includes(uiLang)) uiLang = 'vi';
+
+      function t(key, params = {}) {
+        const str = I18N[uiLang]?.[key] ?? I18N.vi[key] ?? key;
+        return str.replace(/\{(\w+)\}/g, (_, k) => (params[k] ?? ''));
+      }
+
+      // Language names used inside the translation prompt (independent of the interface language)
+      const LANG_NAMES = {
+        auto: 'auto-detect',
+        zh: 'Simplified Chinese (简体中文)',
+        vi: 'Vietnamese (Tiếng Việt)',
+        en: 'English',
+        km: 'Khmer (ភាសាខ្មែរ)'
       };
+
+      // Short language names shown in the interface, always in the current interface language
+      const LANG_SHORT = new Proxy({}, {
+        get: (_, code) => (typeof code === 'string'
+          ? t(code === 'auto' ? 'lang_auto_short' : `lang_${code}`)
+          : undefined)
+      });
 
       const SPEECH_LANGS = {
         zh: 'zh-CN',
@@ -985,6 +1292,77 @@
       const downloadBtn = document.getElementById('downloadBtn');
       const DEFAULT_PLACEHOLDER = sourceText.placeholder;
 
+      // ===== i18n helpers =====
+      const uiLangSwitch = document.getElementById('uiLangSwitch');
+      let hintState = { key: 'hint_ready', params: {} };
+      const MODEL_LABEL_KEYS = {
+        'gemini-3.5-flash-lite': 'model_rec_fast',
+        'gemini-3-flash-preview': 'model_quality',
+        'gemini-3.1-pro-preview': 'model_best'
+      };
+
+      function setHint(key, params = {}) {
+        hintState = { key, params };
+        renderHint();
+      }
+
+      function renderHint() {
+        const p = { ...hintState.params };
+        if (p.from) p.from = LANG_SHORT[p.from];
+        if (p.to) p.to = LANG_SHORT[p.to];
+        detectedHint.textContent = t(hintState.key, p);
+      }
+
+      function setEmptyOutput(key) {
+        targetOutput.dataset.emptyKey = key;
+        targetOutput.textContent = t(key);
+        targetOutput.classList.add('empty');
+      }
+
+      function labelModelOptions() {
+        [...modelSelect.options].forEach(opt => {
+          const key = MODEL_LABEL_KEYS[opt.value];
+          opt.textContent = key ? `${opt.value} (${t(key)})` : opt.value;
+        });
+      }
+
+      function updateSourcePlaceholder() {
+        sourceText.placeholder = attachment ? t('note_ph') : t('source_ph');
+      }
+
+      function applyUiLang() {
+        document.documentElement.lang = HTML_LANG[uiLang];
+        document.title = t('title');
+        document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+        document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+        document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+        document.querySelectorAll('[data-i18n-alt]').forEach(el => { el.alt = t(el.dataset.i18nAlt); });
+        uiLangSwitch.querySelectorAll('.ui-lang-btn').forEach(btn => {
+          const on = btn.dataset.uiLang === uiLang;
+          btn.classList.toggle('active', on);
+          btn.setAttribute('aria-pressed', String(on));
+        });
+        labelModelOptions();
+        updateApiStatus();
+        updateSourcePlaceholder();
+        updateSourceMeta();
+        renderHint();
+        if (targetOutput.classList.contains('empty')) setEmptyOutput(targetOutput.dataset.emptyKey || 'output_ph');
+        setLoading(translateBtn.classList.contains('loading'));
+        renderAttachment();
+        renderHistory();
+      }
+
+      uiLangSwitch.addEventListener('click', (e) => {
+        const btn = e.target.closest('.ui-lang-btn');
+        if (!btn || btn.dataset.uiLang === uiLang) return;
+        uiLang = btn.dataset.uiLang;
+        localStorage.setItem('ui_lang', uiLang);
+        hideError();
+        applyUiLang();
+      });
+
       // Init saved config
       const savedKey = localStorage.getItem('gemini_api_key') || '';
       const savedModel = localStorage.getItem('gemini_model') || 'gemini-3.5-flash-lite';
@@ -1000,6 +1378,7 @@
       syncToneButtons();
       autoTranslateToggle.checked = autoTranslateEnabled;
       renderHistory();
+      applyUiLang();
 
       // API Key events
       let keyTimer = null;
@@ -1032,7 +1411,7 @@
 
       function updateApiStatus() {
         const hasKey = apiKeyInput.value.trim().length > 0;
-        apiStatus.textContent = hasKey ? 'API Key đã sẵn sàng' : 'Chưa nhập Key';
+        apiStatus.textContent = hasKey ? t('key_ready') : t('key_missing');
         apiStatus.classList.toggle('ready', hasKey);
       }
 
@@ -1071,11 +1450,12 @@
           rawModels.forEach(id => {
             const opt = document.createElement('option');
             opt.value = id;
-            opt.textContent = id === 'gemini-3.5-flash-lite' ? `${id} (Khuyên dùng)` : id;
+            opt.textContent = id;
             modelSelect.appendChild(opt);
           });
 
           modelSelect.value = rawModels.includes(current) ? current : 'gemini-3.5-flash-lite';
+          labelModelOptions();
           localStorage.setItem('gemini_model', modelSelect.value);
         } catch {
           // Keep default list on network error
@@ -1122,7 +1502,7 @@
           clearAttachment();
           currentFileName = '';
           sourceText.value = lastTranslation;
-          targetOutput.textContent = 'Nhấn "Dịch ngay" để xem kết quả...';
+          setEmptyOutput('output_swap_ph');
           targetOutput.classList.add('empty');
           lastTranslation = '';
           updateSourceMeta();
@@ -1188,7 +1568,7 @@
         clearAttachment();
         lastSignature = '';
         updateSourceMeta();
-        detectedHint.textContent = 'Sẵn sàng';
+        setHint('hint_ready');
       });
 
       // Paste screenshots / images directly into the text box
@@ -1235,7 +1615,7 @@
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
-          reader.onerror = () => reject(new Error('Không đọc được tệp.'));
+          reader.onerror = () => reject(new Error(t('err_read')));
           reader.readAsDataURL(blob);
         });
       }
@@ -1245,7 +1625,7 @@
         const type = file.type || 'image/png';
         const isHeic = /image\/hei[cf]/i.test(type);
         if ((GEMINI_IMAGE_TYPES.includes(type) && file.size <= 4 * 1024 * 1024) || isHeic) {
-          if (file.size > MAX_INLINE_BYTES) throw new Error('Ảnh quá lớn (tối đa 15 MB).');
+          if (file.size > MAX_INLINE_BYTES) throw new Error(t('err_img_big'));
           return { mimeType: type, data: await readAsBase64(file) };
         }
 
@@ -1265,7 +1645,7 @@
           const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
           return { mimeType: 'image/jpeg', data: dataUrl.split(',')[1] };
         } catch {
-          throw new Error('Không đọc được ảnh này, vui lòng thử ảnh JPG hoặc PNG.');
+          throw new Error(t('err_img_decode'));
         } finally {
           URL.revokeObjectURL(url);
         }
@@ -1281,7 +1661,7 @@
             s.onload = () => resolve(window.JSZip);
             s.onerror = () => {
               jszipPromise = null;
-              reject(new Error('Không tải được thư viện đọc DOCX, vui lòng kiểm tra kết nối mạng.'));
+              reject(new Error(t('err_jszip')));
             };
             document.head.appendChild(s);
           });
@@ -1293,7 +1673,7 @@
         const JSZip = await loadJSZip();
         const zip = await JSZip.loadAsync(file);
         const xmlFile = zip.file('word/document.xml');
-        if (!xmlFile) throw new Error('Tệp DOCX không hợp lệ.');
+        if (!xmlFile) throw new Error(t('err_docx'));
         const xml = await xmlFile.async('string');
         const doc = new DOMParser().parseFromString(xml, 'application/xml');
         const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -1318,7 +1698,7 @@
         hideError();
         const name = file.name || 'anh-dan.png';
         const type = file.type || '';
-        detectedHint.textContent = `Đang đọc tệp: ${name}...`;
+        setHint('hint_reading', { name });
 
         try {
           if (type.startsWith('image/')) {
@@ -1332,7 +1712,7 @@
               previewUrl: URL.createObjectURL(file)
             });
           } else if (type === 'application/pdf' || /\.pdf$/i.test(name)) {
-            if (file.size > MAX_INLINE_BYTES) throw new Error('Tệp PDF quá lớn (tối đa 15 MB).');
+            if (file.size > MAX_INLINE_BYTES) throw new Error(t('err_pdf_big'));
             setAttachment({
               kind: 'pdf',
               name,
@@ -1343,15 +1723,15 @@
           } else if (/\.docx$/i.test(name)) {
             loadTextIntoSource(await extractDocxText(file), name);
           } else if (/\.doc$/i.test(name)) {
-            throw new Error('Tệp .doc (Word cũ) chưa được hỗ trợ. Vui lòng lưu lại dưới dạng .docx hoặc PDF.');
+            throw new Error(t('err_doc_old'));
           } else if (TEXT_FILE_RE.test(name) || type.startsWith('text/')) {
             loadTextIntoSource(await file.text(), name);
           } else {
-            throw new Error('Định dạng chưa được hỗ trợ. Hỗ trợ: ảnh (JPG, PNG, WEBP...), PDF, DOCX, TXT, MD, SRT, CSV.');
+            throw new Error(t('err_format'));
           }
         } catch (err) {
           showError(err.message);
-          detectedHint.textContent = 'Đọc tệp thất bại';
+          setHint('hint_read_fail');
         }
       }
 
@@ -1360,7 +1740,7 @@
         attachment = { ...att, id: Date.now() };
         currentFileName = att.name;
         sourceText.value = '';
-        sourceText.placeholder = '(Tùy chọn) Thêm ghi chú cho ảnh/tệp, ví dụ: chỉ dịch phần tiêu đề...';
+        updateSourcePlaceholder();
         renderAttachment();
         updateSourceMeta();
         translate({ isAuto: false });
@@ -1369,7 +1749,7 @@
       function clearAttachment() {
         if (attachment?.previewUrl) URL.revokeObjectURL(attachment.previewUrl);
         attachment = null;
-        sourceText.placeholder = DEFAULT_PLACEHOLDER;
+        sourceText.placeholder = t('source_ph');
         renderAttachment();
       }
 
@@ -1384,11 +1764,11 @@
         attachIcon.hidden = isImage;
         if (isImage) attachThumb.src = attachment.previewUrl;
         attachName.textContent = attachment.name;
-        attachSize.textContent = `${isImage ? 'Ảnh' : 'PDF'} · ${formatSize(attachment.size)}`;
+        attachSize.textContent = `${isImage ? t('kind_image') : 'PDF'} · ${formatSize(attachment.size)}`;
       }
 
       function loadTextIntoSource(text, name) {
-        if (!text.trim()) throw new Error('Không tìm thấy nội dung văn bản trong tệp này.');
+        if (!text.trim()) throw new Error(t('err_empty_file'));
         clearAttachment();
         currentFileName = name;
         sourceText.value = text;
@@ -1421,9 +1801,9 @@
           }
           lastTranslation = '';
           lastSignature = '';
-          targetOutput.textContent = 'Bản dịch sẽ hiển thị tại đây...';
+          setEmptyOutput('output_ph');
           targetOutput.classList.add('empty');
-          detectedHint.textContent = 'Sẵn sàng';
+          setHint('hint_ready');
           updateTargetActions();
           return;
         }
@@ -1431,11 +1811,11 @@
         if (!autoTranslateEnabled) return;
 
         if (!apiKeyInput.value.trim()) {
-          detectedHint.textContent = 'Vui lòng nhập Gemini API Key trước';
+          setHint('hint_need_key');
           return;
         }
 
-        detectedHint.textContent = 'Đang nhập, sẽ tự động dịch khi ngừng gõ...';
+        setHint('hint_typing');
         autoTimer = setTimeout(() => {
           translate({ isAuto: true });
         }, delay);
@@ -1450,7 +1830,7 @@
 
       function updateSourceMeta() {
         const text = sourceText.value;
-        charCount.textContent = `${text.length} ký tự`;
+        charCount.textContent = t('chars', { n: text.length });
         const hasText = text.trim().length > 0;
         clearBtn.disabled = !hasText && !attachment;
         speakSourceBtn.disabled = !hasText;
@@ -1469,9 +1849,9 @@
         lastSignature = '';
         sourceText.value = '';
         lastTranslation = '';
-        targetOutput.textContent = 'Bản dịch sẽ hiển thị tại đây...';
+        setEmptyOutput('output_ph');
         targetOutput.classList.add('empty');
-        detectedHint.textContent = 'Sẵn sàng';
+        setHint('hint_ready');
         hideError();
         updateSourceMeta();
         updateTargetActions();
@@ -1482,18 +1862,17 @@
         if (!lastTranslation) return;
         try {
           await navigator.clipboard.writeText(lastTranslation);
-          const original = copyBtn.textContent;
-          copyBtn.textContent = '✓ Đã sao chép';
-          setTimeout(() => { copyBtn.textContent = original; }, 1500);
+          copyBtn.textContent = t('copied');
+          setTimeout(() => { copyBtn.textContent = t('copy'); }, 1500);
         } catch {
-          showError('Sao chép thất bại, vui lòng bôi đen và sao chép thủ công.');
+          showError(t('err_copy'));
         }
       });
 
       // Speech synthesis
       function speak(text, langCode) {
         if (!('speechSynthesis' in window)) {
-          showError('Trình duyệt hiện tại không hỗ trợ đọc văn bản.');
+          showError(t('err_tts'));
           return;
         }
         window.speechSynthesis.cancel();
@@ -1524,17 +1903,17 @@
 
         if (!apiKey) {
           if (!isAuto) {
-            showError('Vui lòng nhập Gemini API Key ở phía trên.');
+            showError(t('err_need_key'));
             apiKeyInput.focus();
           } else {
-            detectedHint.textContent = 'Vui lòng nhập Gemini API Key trước';
+            setHint('hint_need_key');
           }
           return;
         }
 
         if (!text && !attachment) {
           if (!isAuto) {
-            showError('Vui lòng nhập nội dung cần dịch, hoặc chọn ảnh/tệp.');
+            showError(t('err_need_input'));
             sourceText.focus();
           }
           return;
@@ -1578,9 +1957,7 @@
         }
 
         setLoading(true);
-        detectedHint.textContent = att
-          ? `Đang nhận dạng và dịch ${att.kind === 'image' ? 'ảnh' : 'tệp PDF'}...`
-          : 'Đang dịch bằng Gemini...';
+        setHint(att ? (att.kind === 'image' ? 'hint_ocr_image' : 'hint_ocr_pdf') : 'hint_translating');
 
         try {
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -1601,7 +1978,7 @@
           if (mySeq !== requestSeq) return;
 
           if (!response.ok) {
-            const msg = data?.error?.message || `Yêu cầu thất bại (${response.status})`;
+            const msg = data?.error?.message || t('err_request', { status: response.status });
             throw new Error(msg);
           }
 
@@ -1612,14 +1989,14 @@
           const translated = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
 
           if (!translated) {
-            throw new Error('Gemini không trả về bản dịch hợp lệ, vui lòng thử lại.');
+            throw new Error(t('err_empty_result'));
           }
 
           lastTranslation = translated;
           lastSignature = sig;
           targetOutput.textContent = translated;
           targetOutput.classList.remove('empty');
-          detectedHint.textContent = `${LANG_SHORT[sourceLang]} → ${LANG_SHORT[targetLang]} · ${model}`;
+          setHint('hint_done', { from: sourceLang, to: targetLang, model });
           updateTargetActions();
           const historySrc = att
             ? `[${att.kind === 'image' ? '🖼' : '📄'} ${att.name}]${text ? ' ' + text : ''}`
@@ -1627,8 +2004,8 @@
           addToHistory(historySrc, translated, sourceLang, targetLang, !!att);
         } catch (err) {
           if (err.name === 'AbortError' || mySeq !== requestSeq) return;
-          showError(`Lỗi dịch: ${err.message}`);
-          detectedHint.textContent = 'Dịch thất bại';
+          showError(t('err_translate', { msg: err.message }));
+          setHint('hint_fail');
         } finally {
           if (mySeq === requestSeq) {
             currentAbortController = null;
@@ -1640,7 +2017,7 @@
       function setLoading(isLoading) {
         translateBtn.disabled = isLoading;
         translateBtn.classList.toggle('loading', isLoading);
-        translateBtn.querySelector('.btn-text').textContent = isLoading ? 'Đang dịch...' : 'Dịch ngay';
+        translateBtn.querySelector('.btn-text').textContent = isLoading ? t('translating') : t('translate');
       }
 
       function showError(msg) {
@@ -1709,7 +2086,7 @@
             lastTranslation = item.tgt;
             targetOutput.textContent = item.tgt;
             targetOutput.classList.remove('empty');
-            detectedHint.textContent = `${LANG_SHORT[item.from]} → ${LANG_SHORT[item.to]}`;
+            setHint('hint_history', { from: item.from, to: item.to });
             syncLangButtons();
             updateSourceMeta();
             updateTargetActions();
