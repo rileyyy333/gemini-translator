@@ -772,6 +772,70 @@
       justify-content: flex-end;
     }
 
+    .mode-switch {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .mode-btn.active {
+      background: var(--primary-soft);
+      color: #fbd38d;
+      font-weight: 600;
+    }
+
+    .code-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 1 190px;
+    }
+
+    .code-field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .code-field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+      background: var(--surface-muted);
+    }
+
+    .code-field input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .code-field input:focus {
+      border-color: var(--border-focus);
+      background: rgba(15, 24, 48, 0.7);
+      box-shadow: 0 0 0 3px rgba(245, 166, 76, 0.22);
+    }
+
     /* Responsive */
     @media (max-width: 768px) {
       .lang-bar {
@@ -824,9 +888,14 @@
       </div>
     </header>
 
-    <!-- Gemini API Key & Model Config -->
+    <!-- Gemini API Key / Shared Proxy & Model Config -->
     <section class="api-bar" data-i18n-aria="api_settings">
-      <div class="api-field">
+      <div class="mode-switch" id="modeSwitch" role="group">
+        <button type="button" class="mode-btn active" data-mode="key" data-i18n="mode_key">🔑 Key riêng</button>
+        <button type="button" class="mode-btn" data-mode="proxy" data-i18n="mode_proxy">☁️ Dùng chung</button>
+      </div>
+
+      <div class="api-field" id="keyField">
         <label for="apiKey">Gemini API Key</label>
         <div class="input-wrap">
           <input
@@ -838,6 +907,30 @@
           />
           <button type="button" class="toggle-eye" id="toggleKeyBtn" data-i18n-title="toggle_key" title="Hiện/ẩn khóa">👁</button>
         </div>
+      </div>
+
+      <div class="api-field" id="proxyField" hidden>
+        <label for="proxyUrl" data-i18n="proxy_label">Máy chủ</label>
+        <div class="input-wrap">
+          <input
+            type="url"
+            id="proxyUrl"
+            data-i18n-placeholder="proxy_ph"
+            placeholder="https://xxx.workers.dev"
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <div class="code-field" id="codeField" hidden>
+        <label for="accessCode" data-i18n="code_label">Mật khẩu</label>
+        <input
+          type="password"
+          id="accessCode"
+          data-i18n-placeholder="code_ph"
+          placeholder="Nếu có"
+          autocomplete="off"
+        />
       </div>
 
       <div class="model-field">
@@ -1034,7 +1127,18 @@
           err_need_input: 'Vui lòng nhập nội dung cần dịch, hoặc chọn ảnh/tệp.',
           err_request: 'Yêu cầu thất bại ({status})',
           err_empty_result: 'Gemini không trả về bản dịch hợp lệ, vui lòng thử lại.',
-          err_translate: 'Lỗi dịch: {msg}'
+          err_translate: 'Lỗi dịch: {msg}',
+          mode_key: '🔑 Key riêng',
+          mode_proxy: '☁️ Dùng chung',
+          proxy_label: 'Máy chủ',
+          proxy_ph: 'Dán link Cloudflare Worker (https://...workers.dev)',
+          code_label: 'Mật khẩu',
+          code_ph: 'Nếu có',
+          proxy_ready: 'Đã kết nối máy chủ',
+          proxy_missing: 'Chưa nhập link máy chủ',
+          hint_need_proxy: 'Vui lòng nhập link máy chủ trung gian trước',
+          err_need_proxy: 'Vui lòng nhập link Cloudflare Worker ở phía trên.',
+          err_bad_code: 'Mật khẩu truy cập không đúng hoặc bị thiếu.'
         },
         zh: {
           title: 'Gemini 多语翻译助手 · 中 / 越 / 英 / 柬',
@@ -1114,7 +1218,18 @@
           err_need_input: '请输入要翻译的内容，或选择图片/文件。',
           err_request: '请求失败（{status}）',
           err_empty_result: 'Gemini 没有返回有效译文，请重试。',
-          err_translate: '翻译出错：{msg}'
+          err_translate: '翻译出错：{msg}',
+          mode_key: '🔑 个人 Key',
+          mode_proxy: '☁️ 共享中转',
+          proxy_label: '中转地址',
+          proxy_ph: '粘贴 Cloudflare Worker 链接（https://...workers.dev）',
+          code_label: '访问密码',
+          code_ph: '如有请填写',
+          proxy_ready: '共享服务已就绪',
+          proxy_missing: '未填写中转地址',
+          hint_need_proxy: '请先填写共享中转地址',
+          err_need_proxy: '请先在上方填写 Cloudflare Worker 中转地址。',
+          err_bad_code: '访问密码不正确或未填写。'
         },
         en: {
           title: 'Gemini Multilingual Translator · Chinese / Vietnamese / English / Khmer',
@@ -1194,7 +1309,18 @@
           err_need_input: 'Please enter text to translate, or choose an image/file.',
           err_request: 'Request failed ({status})',
           err_empty_result: 'Gemini returned no translation. Please try again.',
-          err_translate: 'Translation error: {msg}'
+          err_translate: 'Translation error: {msg}',
+          mode_key: '🔑 My Key',
+          mode_proxy: '☁️ Shared',
+          proxy_label: 'Server',
+          proxy_ph: 'Paste Cloudflare Worker URL (https://...workers.dev)',
+          code_label: 'Passcode',
+          code_ph: 'Optional',
+          proxy_ready: 'Shared server ready',
+          proxy_missing: 'No server URL',
+          hint_need_proxy: 'Please enter the shared server URL first',
+          err_need_proxy: 'Please enter the Cloudflare Worker URL above.',
+          err_bad_code: 'Invalid or missing access passcode.'
         }
       };
 
@@ -1254,8 +1380,16 @@
       const MAX_INLINE_BYTES = 15 * 1024 * 1024;
       const GEMINI_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif'];
       const TEXT_FILE_RE = /\.(txt|md|markdown|srt|vtt|csv|tsv|json|html?|xml|log|ini|ya?ml)$/i;
+      // Optional: paste your deployed Cloudflare Worker URL here so visitors don't have to enter anything
+      const DEFAULT_PROXY_URL = '';
 
       // Elements
+      const modeSwitch = document.getElementById('modeSwitch');
+      const keyField = document.getElementById('keyField');
+      const proxyField = document.getElementById('proxyField');
+      const codeField = document.getElementById('codeField');
+      const proxyUrlInput = document.getElementById('proxyUrl');
+      const accessCodeInput = document.getElementById('accessCode');
       const apiKeyInput = document.getElementById('apiKey');
       const toggleKeyBtn = document.getElementById('toggleKeyBtn');
       const modelSelect = document.getElementById('modelSelect');
@@ -1365,14 +1499,21 @@
 
       // Init saved config
       const savedKey = localStorage.getItem('gemini_api_key') || '';
+      const savedProxy = localStorage.getItem('proxy_url') || DEFAULT_PROXY_URL;
+      const savedCode = localStorage.getItem('proxy_code') || '';
       const savedModel = localStorage.getItem('gemini_model') || 'gemini-3.5-flash-lite';
+      let apiMode = localStorage.getItem('api_mode') || (DEFAULT_PROXY_URL ? 'proxy' : 'key');
+      if (apiMode !== 'key' && apiMode !== 'proxy') apiMode = 'key';
+
       apiKeyInput.value = savedKey;
+      proxyUrlInput.value = savedProxy;
+      accessCodeInput.value = savedCode;
       if ([...modelSelect.options].some(o => o.value === savedModel)) {
         modelSelect.value = savedModel;
       }
-      updateApiStatus();
-      if (savedKey) {
-        fetchAvailableModels(savedKey);
+      syncModeUI();
+      if ((apiMode === 'key' && savedKey) || (apiMode === 'proxy' && savedProxy)) {
+        fetchAvailableModels();
       }
       syncLangButtons();
       syncToneButtons();
@@ -1380,7 +1521,30 @@
       renderHistory();
       applyUiLang();
 
-      // API Key events
+      function syncModeUI() {
+        const isProxy = apiMode === 'proxy';
+        keyField.hidden = isProxy;
+        proxyField.hidden = !isProxy;
+        codeField.hidden = !isProxy;
+        modeSwitch.querySelectorAll('.mode-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === apiMode);
+        });
+        updateApiStatus();
+      }
+
+      modeSwitch.addEventListener('click', (e) => {
+        const btn = e.target.closest('.mode-btn');
+        if (!btn || btn.dataset.mode === apiMode) return;
+        apiMode = btn.dataset.mode;
+        localStorage.setItem('api_mode', apiMode);
+        hideError();
+        syncModeUI();
+        if ((apiMode === 'key' && apiKeyInput.value.trim()) || (apiMode === 'proxy' && proxyUrlInput.value.trim())) {
+          fetchAvailableModels();
+        }
+      });
+
+      // API Key & Proxy events
       let keyTimer = null;
       apiKeyInput.addEventListener('input', () => {
         const val = apiKeyInput.value.trim();
@@ -1388,8 +1552,22 @@
         updateApiStatus();
         clearTimeout(keyTimer);
         if (val.length > 20) {
-          keyTimer = setTimeout(() => fetchAvailableModels(val), 400);
+          keyTimer = setTimeout(() => fetchAvailableModels(), 400);
         }
+      });
+
+      proxyUrlInput.addEventListener('input', () => {
+        const val = proxyUrlInput.value.trim().replace(/\/+$/, '');
+        localStorage.setItem('proxy_url', val);
+        updateApiStatus();
+        clearTimeout(keyTimer);
+        if (/^https?:\/\/.+/.test(val)) {
+          keyTimer = setTimeout(() => fetchAvailableModels(), 500);
+        }
+      });
+
+      accessCodeInput.addEventListener('input', () => {
+        localStorage.setItem('proxy_code', accessCodeInput.value.trim());
       });
 
       modelSelect.addEventListener('change', () => {
@@ -1410,14 +1588,39 @@
       });
 
       function updateApiStatus() {
-        const hasKey = apiKeyInput.value.trim().length > 0;
-        apiStatus.textContent = hasKey ? t('key_ready') : t('key_missing');
-        apiStatus.classList.toggle('ready', hasKey);
+        if (apiMode === 'proxy') {
+          const hasProxy = /^https?:\/\/.+/.test(proxyUrlInput.value.trim());
+          apiStatus.textContent = hasProxy ? t('proxy_ready') : t('proxy_missing');
+          apiStatus.classList.toggle('ready', hasProxy);
+        } else {
+          const hasKey = apiKeyInput.value.trim().length > 0;
+          apiStatus.textContent = hasKey ? t('key_ready') : t('key_missing');
+          apiStatus.classList.toggle('ready', hasKey);
+        }
       }
 
-      async function fetchAvailableModels(apiKey) {
+      function hasAuthReady() {
+        if (apiMode === 'proxy') {
+          return /^https?:\/\/.+/.test(proxyUrlInput.value.trim());
+        }
+        return apiKeyInput.value.trim().length > 0;
+      }
+
+      async function fetchAvailableModels() {
         try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(apiKey)}`);
+          let res;
+          if (apiMode === 'proxy') {
+            const base = proxyUrlInput.value.trim().replace(/\/+$/, '');
+            if (!base) return;
+            const headers = {};
+            const code = accessCodeInput.value.trim();
+            if (code) headers['X-Access-Code'] = code;
+            res = await fetch(`${base}/models`, { headers });
+          } else {
+            const apiKey = apiKeyInput.value.trim();
+            if (!apiKey) return;
+            res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(apiKey)}`);
+          }
           if (!res.ok) return;
           const data = await res.json();
           const rawModels = (data?.models || [])
@@ -1810,8 +2013,8 @@
 
         if (!autoTranslateEnabled) return;
 
-        if (!apiKeyInput.value.trim()) {
-          setHint('hint_need_key');
+        if (!hasAuthReady()) {
+          setHint(apiMode === 'proxy' ? 'hint_need_proxy' : 'hint_need_key');
           return;
         }
 
@@ -1899,9 +2102,21 @@
         clearTimeout(autoTimer);
         hideError();
         const apiKey = apiKeyInput.value.trim();
+        const proxyBase = proxyUrlInput.value.trim().replace(/\/+$/, '');
+        const accessCode = accessCodeInput.value.trim();
         const text = sourceText.value.trim();
 
-        if (!apiKey) {
+        if (apiMode === 'proxy') {
+          if (!/^https?:\/\/.+/.test(proxyBase)) {
+            if (!isAuto) {
+              showError(t('err_need_proxy'));
+              proxyUrlInput.focus();
+            } else {
+              setHint('hint_need_proxy');
+            }
+            return;
+          }
+        } else if (!apiKey) {
           if (!isAuto) {
             showError(t('err_need_key'));
             apiKeyInput.focus();
@@ -1960,24 +2175,43 @@
         setHint(att ? (att.kind === 'image' ? 'hint_ocr_image' : 'hint_ocr_pdf') : 'hint_translating');
 
         try {
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-          const response = await fetch(endpoint, {
-            method: 'POST',
-            signal: controller.signal,
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemInstruction }] },
-              contents: [{ role: 'user', parts: userParts }],
-              generationConfig: { temperature: 0.2 }
-            })
-          });
+          let response;
+          if (apiMode === 'proxy') {
+            const headers = { 'Content-Type': 'application/json' };
+            if (accessCode) headers['X-Access-Code'] = accessCode;
+            response = await fetch(`${proxyBase}/translate`, {
+              method: 'POST',
+              signal: controller.signal,
+              headers,
+              body: JSON.stringify({
+                model,
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                contents: [{ role: 'user', parts: userParts }],
+                generationConfig: { temperature: 0.2 }
+              })
+            });
+          } else {
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            response = await fetch(endpoint, {
+              method: 'POST',
+              signal: controller.signal,
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                contents: [{ role: 'user', parts: userParts }],
+                generationConfig: { temperature: 0.2 }
+              })
+            });
+          }
 
           const data = await response.json();
 
           if (mySeq !== requestSeq) return;
 
           if (!response.ok) {
+            if (response.status === 401 && apiMode === 'proxy') {
+              throw new Error(t('err_bad_code'));
+            }
             const msg = data?.error?.message || t('err_request', { status: response.status });
             throw new Error(msg);
           }
