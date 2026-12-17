@@ -1380,8 +1380,8 @@
       const MAX_INLINE_BYTES = 15 * 1024 * 1024;
       const GEMINI_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif'];
       const TEXT_FILE_RE = /\.(txt|md|markdown|srt|vtt|csv|tsv|json|html?|xml|log|ini|ya?ml)$/i;
-      // Optional: paste your deployed Cloudflare Worker URL here so visitors don't have to enter anything
-      const DEFAULT_PROXY_URL = '';
+      // Auto-use built-in /api proxy when hosted on Vercel; otherwise optional external proxy URL
+      const DEFAULT_PROXY_URL = location.hostname.endsWith('.vercel.app') ? `${location.origin}/api` : '';
 
       // Elements
       const modeSwitch = document.getElementById('modeSwitch');
