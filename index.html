@@ -629,6 +629,105 @@
       white-space: nowrap;
     }
 
+    /* Attachments (image / file translation) */
+    [hidden] {
+      display: none !important;
+    }
+
+    .attach-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--primary-border);
+      background: rgba(245, 158, 66, 0.1);
+      border-radius: var(--radius-md);
+    }
+
+    .attach-thumb {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .attach-icon {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .attach-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .attach-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .attach-size {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .attach-remove {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .attach-remove:hover {
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.5);
+    }
+
+    .drop-overlay {
+      position: absolute;
+      inset: 8px;
+      display: none;
+      place-items: center;
+      text-align: center;
+      padding: 16px;
+      border: 2px dashed #f6ad55;
+      border-radius: var(--radius-md);
+      background: rgba(20, 30, 58, 0.88);
+      color: #fbd38d;
+      font-size: 15px;
+      font-weight: 600;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .pane-source.dragover .drop-overlay {
+      display: grid;
+    }
+
+    .pane-actions {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
     /* Responsive */
     @media (max-width: 768px) {
       .lang-bar {
@@ -724,18 +823,32 @@
 
       <!-- Input & Output Panes -->
       <div class="panes">
-        <div class="pane pane-source">
+        <div class="pane pane-source" id="sourcePane">
+          <div class="attach-box" id="attachBox" hidden>
+            <img id="attachThumb" class="attach-thumb" alt="Ảnh đính kèm" hidden />
+            <div class="attach-icon" id="attachIcon" hidden>📄</div>
+            <div class="attach-info">
+              <div class="attach-name" id="attachName"></div>
+              <div class="attach-size" id="attachSize"></div>
+            </div>
+            <button type="button" class="attach-remove" id="attachRemove" title="Bỏ tệp đính kèm">✕</button>
+          </div>
           <textarea
             id="sourceText"
-            placeholder="Nhập nội dung cần dịch... (hỗ trợ Ctrl + Enter để dịch nhanh)"
+            placeholder="Nhập nội dung cần dịch, dán ảnh (Ctrl + V) hoặc kéo thả ảnh/tệp vào đây..."
           ></textarea>
+          <div class="drop-overlay">📥 Thả ảnh hoặc tệp vào đây để dịch</div>
           <div class="pane-footer">
             <span class="meta-info" id="charCount">0 ký tự</span>
             <div class="pane-actions">
+              <button type="button" class="icon-btn" id="imageBtn" title="Dịch ảnh (JPG, PNG, WEBP...) — có thể dán ảnh bằng Ctrl + V">🖼️ Ảnh</button>
+              <button type="button" class="icon-btn" id="fileBtn" title="Dịch tệp: PDF, DOCX, TXT, MD, SRT, CSV">📄 Tệp</button>
               <button type="button" class="icon-btn" id="speakSourceBtn" disabled>🔊 Đọc</button>
               <button type="button" class="icon-btn" id="clearBtn" disabled>✕ Xóa</button>
             </div>
           </div>
+          <input type="file" id="imageInput" accept="image/*" hidden />
+          <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md,.markdown,.srt,.vtt,.csv,.tsv,.json,.html,.htm,.xml,.log,.yaml,.yml,application/pdf,text/*" hidden />
         </div>
 
         <div class="pane pane-target">
@@ -745,6 +858,7 @@
             <div class="pane-actions">
               <button type="button" class="icon-btn" id="speakTargetBtn" disabled>🔊 Đọc</button>
               <button type="button" class="icon-btn" id="copyBtn" disabled>📋 Sao chép</button>
+              <button type="button" class="icon-btn" id="downloadBtn" disabled title="Tải bản dịch về dạng .txt">⬇ Tải về</button>
             </div>
           </div>
         </div>
@@ -827,6 +941,12 @@
       let autoTimer = null;
       let currentAbortController = null;
       let requestSeq = 0;
+      let attachment = null; // { kind: 'image' | 'pdf', name, mimeType, data, size, previewUrl, id }
+      let currentFileName = '';
+
+      const MAX_INLINE_BYTES = 15 * 1024 * 1024;
+      const GEMINI_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif'];
+      const TEXT_FILE_RE = /\.(txt|md|markdown|srt|vtt|csv|tsv|json|html?|xml|log|ini|ya?ml)$/i;
 
       // Elements
       const apiKeyInput = document.getElementById('apiKey');
@@ -851,6 +971,19 @@
       const historySection = document.getElementById('historySection');
       const historyList = document.getElementById('historyList');
       const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+      const sourcePane = document.getElementById('sourcePane');
+      const attachBox = document.getElementById('attachBox');
+      const attachThumb = document.getElementById('attachThumb');
+      const attachIcon = document.getElementById('attachIcon');
+      const attachName = document.getElementById('attachName');
+      const attachSize = document.getElementById('attachSize');
+      const attachRemove = document.getElementById('attachRemove');
+      const imageBtn = document.getElementById('imageBtn');
+      const fileBtn = document.getElementById('fileBtn');
+      const imageInput = document.getElementById('imageInput');
+      const fileInput = document.getElementById('fileInput');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const DEFAULT_PLACEHOLDER = sourceText.placeholder;
 
       // Init saved config
       const savedKey = localStorage.getItem('gemini_api_key') || '';
@@ -986,6 +1119,8 @@
           targetLang = temp;
         }
         if (lastTranslation) {
+          clearAttachment();
+          currentFileName = '';
           sourceText.value = lastTranslation;
           targetOutput.textContent = 'Nhấn "Dịch ngay" để xem kết quả...';
           targetOutput.classList.add('empty');
@@ -1031,14 +1166,255 @@
       // Text input events
       sourceText.addEventListener('input', () => {
         updateSourceMeta();
-        scheduleAutoTranslate(700);
+        // With an attachment, typed text is only an optional note: translate on button click to save quota.
+        if (!attachment) scheduleAutoTranslate(700);
+      });
+
+      // ===== Image & file translation =====
+      imageBtn.addEventListener('click', () => imageInput.click());
+      fileBtn.addEventListener('click', () => fileInput.click());
+
+      imageInput.addEventListener('change', () => {
+        handleFile(imageInput.files[0]);
+        imageInput.value = '';
+      });
+
+      fileInput.addEventListener('change', () => {
+        handleFile(fileInput.files[0]);
+        fileInput.value = '';
+      });
+
+      attachRemove.addEventListener('click', () => {
+        clearAttachment();
+        lastSignature = '';
+        updateSourceMeta();
+        detectedHint.textContent = 'Sẵn sàng';
+      });
+
+      // Paste screenshots / images directly into the text box
+      sourceText.addEventListener('paste', (e) => {
+        const items = [...(e.clipboardData?.items || [])];
+        const imgItem = items.find(it => it.kind === 'file' && it.type.startsWith('image/'));
+        if (imgItem) {
+          e.preventDefault();
+          handleFile(imgItem.getAsFile());
+        }
+      });
+
+      // Drag & drop onto the source pane
+      let dragDepth = 0;
+      sourcePane.addEventListener('dragenter', (e) => {
+        if (![...(e.dataTransfer?.types || [])].includes('Files')) return;
+        e.preventDefault();
+        dragDepth++;
+        sourcePane.classList.add('dragover');
+      });
+      sourcePane.addEventListener('dragover', (e) => {
+        if (![...(e.dataTransfer?.types || [])].includes('Files')) return;
+        e.preventDefault();
+      });
+      sourcePane.addEventListener('dragleave', () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (!dragDepth) sourcePane.classList.remove('dragover');
+      });
+      sourcePane.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        sourcePane.classList.remove('dragover');
+        const file = e.dataTransfer?.files?.[0];
+        if (file) handleFile(file);
+      });
+
+      function formatSize(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+      }
+
+      function readAsBase64(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+          reader.onerror = () => reject(new Error('Không đọc được tệp.'));
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      // Large or unsupported image formats are re-encoded to JPEG (max 3072px) for faster upload.
+      async function prepareImage(file) {
+        const type = file.type || 'image/png';
+        const isHeic = /image\/hei[cf]/i.test(type);
+        if ((GEMINI_IMAGE_TYPES.includes(type) && file.size <= 4 * 1024 * 1024) || isHeic) {
+          if (file.size > MAX_INLINE_BYTES) throw new Error('Ảnh quá lớn (tối đa 15 MB).');
+          return { mimeType: type, data: await readAsBase64(file) };
+        }
+
+        const url = URL.createObjectURL(file);
+        try {
+          const img = new Image();
+          img.src = url;
+          await img.decode();
+          const scale = Math.min(1, 3072 / Math.max(img.naturalWidth, img.naturalHeight));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.naturalWidth * scale);
+          canvas.height = Math.round(img.naturalHeight * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+          return { mimeType: 'image/jpeg', data: dataUrl.split(',')[1] };
+        } catch {
+          throw new Error('Không đọc được ảnh này, vui lòng thử ảnh JPG hoặc PNG.');
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      let jszipPromise = null;
+      function loadJSZip() {
+        if (window.JSZip) return Promise.resolve(window.JSZip);
+        if (!jszipPromise) {
+          jszipPromise = new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+            s.onload = () => resolve(window.JSZip);
+            s.onerror = () => {
+              jszipPromise = null;
+              reject(new Error('Không tải được thư viện đọc DOCX, vui lòng kiểm tra kết nối mạng.'));
+            };
+            document.head.appendChild(s);
+          });
+        }
+        return jszipPromise;
+      }
+
+      async function extractDocxText(file) {
+        const JSZip = await loadJSZip();
+        const zip = await JSZip.loadAsync(file);
+        const xmlFile = zip.file('word/document.xml');
+        if (!xmlFile) throw new Error('Tệp DOCX không hợp lệ.');
+        const xml = await xmlFile.async('string');
+        const doc = new DOMParser().parseFromString(xml, 'application/xml');
+        const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+        const lines = [];
+        for (const p of doc.getElementsByTagNameNS(W, 'p')) {
+          let line = '';
+          const walker = doc.createTreeWalker(p, NodeFilter.SHOW_ELEMENT);
+          let node;
+          while ((node = walker.nextNode())) {
+            if (node.namespaceURI !== W) continue;
+            if (node.localName === 't') line += node.textContent;
+            else if (node.localName === 'tab') line += '\t';
+            else if (node.localName === 'br') line += '\n';
+          }
+          lines.push(line);
+        }
+        return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      }
+
+      async function handleFile(file) {
+        if (!file) return;
+        hideError();
+        const name = file.name || 'anh-dan.png';
+        const type = file.type || '';
+        detectedHint.textContent = `Đang đọc tệp: ${name}...`;
+
+        try {
+          if (type.startsWith('image/')) {
+            const prepared = await prepareImage(file);
+            setAttachment({
+              kind: 'image',
+              name,
+              size: file.size,
+              mimeType: prepared.mimeType,
+              data: prepared.data,
+              previewUrl: URL.createObjectURL(file)
+            });
+          } else if (type === 'application/pdf' || /\.pdf$/i.test(name)) {
+            if (file.size > MAX_INLINE_BYTES) throw new Error('Tệp PDF quá lớn (tối đa 15 MB).');
+            setAttachment({
+              kind: 'pdf',
+              name,
+              size: file.size,
+              mimeType: 'application/pdf',
+              data: await readAsBase64(file)
+            });
+          } else if (/\.docx$/i.test(name)) {
+            loadTextIntoSource(await extractDocxText(file), name);
+          } else if (/\.doc$/i.test(name)) {
+            throw new Error('Tệp .doc (Word cũ) chưa được hỗ trợ. Vui lòng lưu lại dưới dạng .docx hoặc PDF.');
+          } else if (TEXT_FILE_RE.test(name) || type.startsWith('text/')) {
+            loadTextIntoSource(await file.text(), name);
+          } else {
+            throw new Error('Định dạng chưa được hỗ trợ. Hỗ trợ: ảnh (JPG, PNG, WEBP...), PDF, DOCX, TXT, MD, SRT, CSV.');
+          }
+        } catch (err) {
+          showError(err.message);
+          detectedHint.textContent = 'Đọc tệp thất bại';
+        }
+      }
+
+      function setAttachment(att) {
+        clearAttachment();
+        attachment = { ...att, id: Date.now() };
+        currentFileName = att.name;
+        sourceText.value = '';
+        sourceText.placeholder = '(Tùy chọn) Thêm ghi chú cho ảnh/tệp, ví dụ: chỉ dịch phần tiêu đề...';
+        renderAttachment();
+        updateSourceMeta();
+        translate({ isAuto: false });
+      }
+
+      function clearAttachment() {
+        if (attachment?.previewUrl) URL.revokeObjectURL(attachment.previewUrl);
+        attachment = null;
+        sourceText.placeholder = DEFAULT_PLACEHOLDER;
+        renderAttachment();
+      }
+
+      function renderAttachment() {
+        attachBox.hidden = !attachment;
+        if (!attachment) {
+          attachThumb.removeAttribute('src');
+          return;
+        }
+        const isImage = attachment.kind === 'image';
+        attachThumb.hidden = !isImage;
+        attachIcon.hidden = isImage;
+        if (isImage) attachThumb.src = attachment.previewUrl;
+        attachName.textContent = attachment.name;
+        attachSize.textContent = `${isImage ? 'Ảnh' : 'PDF'} · ${formatSize(attachment.size)}`;
+      }
+
+      function loadTextIntoSource(text, name) {
+        if (!text.trim()) throw new Error('Không tìm thấy nội dung văn bản trong tệp này.');
+        clearAttachment();
+        currentFileName = name;
+        sourceText.value = text;
+        updateSourceMeta();
+        translate({ isAuto: false });
+      }
+
+      downloadBtn.addEventListener('click', () => {
+        if (!lastTranslation) return;
+        const base = (currentFileName || 'ban-dich').replace(/\.[^.]+$/, '');
+        const blob = new Blob([lastTranslation], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${base}_${targetLang}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
       function scheduleAutoTranslate(delay = 700) {
         clearTimeout(autoTimer);
         const text = sourceText.value.trim();
 
-        if (!text) {
+        if (!text && !attachment) {
           if (currentAbortController) {
             currentAbortController.abort();
             currentAbortController = null;
@@ -1076,7 +1452,7 @@
         const text = sourceText.value;
         charCount.textContent = `${text.length} ký tự`;
         const hasText = text.trim().length > 0;
-        clearBtn.disabled = !hasText;
+        clearBtn.disabled = !hasText && !attachment;
         speakSourceBtn.disabled = !hasText;
       }
 
@@ -1084,9 +1460,13 @@
         const hasOut = lastTranslation.trim().length > 0;
         copyBtn.disabled = !hasOut;
         speakTargetBtn.disabled = !hasOut;
+        downloadBtn.disabled = !hasOut;
       }
 
       clearBtn.addEventListener('click', () => {
+        clearAttachment();
+        currentFileName = '';
+        lastSignature = '';
         sourceText.value = '';
         lastTranslation = '';
         targetOutput.textContent = 'Bản dịch sẽ hiển thị tại đây...';
@@ -1152,16 +1532,17 @@
           return;
         }
 
-        if (!text) {
+        if (!text && !attachment) {
           if (!isAuto) {
-            showError('Vui lòng nhập nội dung cần dịch.');
+            showError('Vui lòng nhập nội dung cần dịch, hoặc chọn ảnh/tệp.');
             sourceText.focus();
           }
           return;
         }
 
+        const att = attachment;
         const model = modelSelect.value;
-        const sig = `${sourceLang}|${targetLang}|${tone}|${model}|${text}`;
+        const sig = `${sourceLang}|${targetLang}|${tone}|${model}|${att ? att.id : ''}|${text}`;
         if (isAuto && sig === lastSignature && lastTranslation) {
           return;
         }
@@ -1183,11 +1564,23 @@
           '你是一位精通中文、越南语、英语和柬埔寨语（高棉语）的专业翻译官。',
           `请将用户提供的文本从【${sourceDesc}】翻译成【${targetDesc}】。`,
           `翻译风格要求：${toneDesc}。`,
-          '只输出最终的翻译结果本身，不要添加任何解释、思考过程、注释、引号或多余的前后缀。保留原文的段落和换行格式。'
+          '只输出最终的翻译结果本身，不要添加任何解释、思考过程、注释、引号或多余的前后缀。保留原文的段落和换行格式。',
+          '如果用户提供了图片或文档：先识别其中的全部文字（OCR），再按原文顺序和段落结构输出译文；表格可用简单的文本对齐呈现。如果图片中没有任何文字，就用目标语言简要描述图片内容。'
         ].join('\n');
 
+        let userParts = [{ text }];
+        if (att) {
+          const what = att.kind === 'image' ? '图片' : 'PDF 文档';
+          userParts = [
+            { inlineData: { mimeType: att.mimeType, data: att.data } },
+            { text: `请识别这个${what}中的全部文字，并翻译成【${targetDesc}】。` + (text ? `\n用户的补充说明：${text}` : '') }
+          ];
+        }
+
         setLoading(true);
-        detectedHint.textContent = 'Đang dịch bằng Gemini...';
+        detectedHint.textContent = att
+          ? `Đang nhận dạng và dịch ${att.kind === 'image' ? 'ảnh' : 'tệp PDF'}...`
+          : 'Đang dịch bằng Gemini...';
 
         try {
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -1198,7 +1591,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemInstruction }] },
-              contents: [{ role: 'user', parts: [{ text }] }],
+              contents: [{ role: 'user', parts: userParts }],
               generationConfig: { temperature: 0.2 }
             })
           });
@@ -1228,7 +1621,10 @@
           targetOutput.classList.remove('empty');
           detectedHint.textContent = `${LANG_SHORT[sourceLang]} → ${LANG_SHORT[targetLang]} · ${model}`;
           updateTargetActions();
-          addToHistory(text, translated, sourceLang, targetLang);
+          const historySrc = att
+            ? `[${att.kind === 'image' ? '🖼' : '📄'} ${att.name}]${text ? ' ' + text : ''}`
+            : text;
+          addToHistory(historySrc, translated, sourceLang, targetLang, !!att);
         } catch (err) {
           if (err.name === 'AbortError' || mySeq !== requestSeq) return;
           showError(`Lỗi dịch: ${err.message}`);
@@ -1258,12 +1654,13 @@
       }
 
       // History
-      function addToHistory(src, tgt, from, to) {
+      function addToHistory(src, tgt, from, to, isFile = false) {
         const item = {
           src,
           tgt,
           from,
           to,
+          isFile,
           time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
         };
         history = [item, ...history.filter(h => !(h.src === src && h.to === to))].slice(0, 8);
@@ -1306,7 +1703,9 @@
           div.addEventListener('click', () => {
             sourceLang = item.from;
             targetLang = item.to;
-            sourceText.value = item.src;
+            clearAttachment();
+            sourceText.value = item.isFile ? '' : item.src;
+            lastSignature = '';
             lastTranslation = item.tgt;
             targetOutput.textContent = item.tgt;
             targetOutput.classList.remove('empty');
