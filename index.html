@@ -156,9 +156,21 @@
       margin-bottom: 18px;
       box-shadow: var(--shadow-sm);
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .api-row-top,
+    .api-row-bottom {
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 12px;
+      width: 100%;
+    }
+
+    .api-row-bottom {
+      justify-content: space-between;
     }
 
     .api-field {
@@ -895,59 +907,63 @@
 
     <!-- Gemini API Key / Shared Proxy & Model Config -->
     <section class="api-bar" data-i18n-aria="api_settings">
-      <div class="mode-switch" id="modeSwitch" role="group">
-        <button type="button" class="mode-btn active" data-mode="key" data-i18n="mode_key">🔑 Key riêng</button>
-        <button type="button" class="mode-btn" data-mode="proxy" data-i18n="mode_proxy">☁️ Dùng chung</button>
-      </div>
+      <div class="api-row-top">
+        <div class="mode-switch" id="modeSwitch" role="group">
+          <button type="button" class="mode-btn active" data-mode="key" data-i18n="mode_key">🔑 Key riêng</button>
+          <button type="button" class="mode-btn" data-mode="proxy" data-i18n="mode_proxy">☁️ Dùng chung</button>
+        </div>
 
-      <div class="api-field" id="keyField">
-        <label for="apiKey">Gemini API Key</label>
-        <div class="input-wrap">
+        <div class="api-field" id="keyField">
+          <label for="apiKey">Gemini API Key</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="apiKey"
+              data-i18n-placeholder="api_key_ph"
+              placeholder="Dán Gemini API Key của bạn (chỉ lưu trên trình duyệt)"
+              autocomplete="off"
+            />
+            <button type="button" class="toggle-eye" id="toggleKeyBtn" data-i18n-title="toggle_key" title="Hiện/ẩn khóa">👁</button>
+          </div>
+        </div>
+
+        <div class="api-field" id="proxyField" hidden>
+          <label for="proxyUrl" data-i18n="proxy_label">Máy chủ</label>
+          <div class="input-wrap">
+            <input
+              type="url"
+              id="proxyUrl"
+              data-i18n-placeholder="proxy_ph"
+              placeholder="https://xxx.workers.dev"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="code-field" id="codeField" hidden>
+          <label for="accessCode" data-i18n="code_label">Mật khẩu</label>
           <input
             type="password"
-            id="apiKey"
-            data-i18n-placeholder="api_key_ph"
-            placeholder="Dán Gemini API Key của bạn (chỉ lưu trên trình duyệt)"
-            autocomplete="off"
-          />
-          <button type="button" class="toggle-eye" id="toggleKeyBtn" data-i18n-title="toggle_key" title="Hiện/ẩn khóa">👁</button>
-        </div>
-      </div>
-
-      <div class="api-field" id="proxyField" hidden>
-        <label for="proxyUrl" data-i18n="proxy_label">Máy chủ</label>
-        <div class="input-wrap">
-          <input
-            type="url"
-            id="proxyUrl"
-            data-i18n-placeholder="proxy_ph"
-            placeholder="https://xxx.workers.dev"
+            id="accessCode"
+            data-i18n-placeholder="code_ph"
+            placeholder="Nếu có"
             autocomplete="off"
           />
         </div>
       </div>
 
-      <div class="code-field" id="codeField" hidden>
-        <label for="accessCode" data-i18n="code_label">Mật khẩu</label>
-        <input
-          type="password"
-          id="accessCode"
-          data-i18n-placeholder="code_ph"
-          placeholder="Nếu có"
-          autocomplete="off"
-        />
-      </div>
+      <div class="api-row-bottom">
+        <div class="model-field">
+          <label for="modelSelect" data-i18n="model">Mô hình</label>
+          <select id="modelSelect">
+            <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+            <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview</option>
+          </select>
+        </div>
 
-      <div class="model-field">
-        <label for="modelSelect" data-i18n="model">Mô hình</label>
-        <select id="modelSelect">
-          <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
-          <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
-          <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview</option>
-        </select>
+        <span class="api-status" id="apiStatus">Chưa nhập Key</span>
       </div>
-
-      <span class="api-status" id="apiStatus">Chưa nhập Key</span>
     </section>
 
     <!-- Main Translator -->
