@@ -529,30 +529,87 @@
       justify-content: flex-end;
     }
 
+    .action-cluster {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 10px;
+      border: 1px solid rgba(186, 210, 255, 0.18);
+      background: rgba(255, 255, 255, 0.045);
+      overflow: hidden;
+    }
+
+    .action-cluster .icon-btn {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      min-height: 32px;
+      padding: 6px 12px;
+    }
+
+    .action-cluster .icon-btn + .icon-btn {
+      border-left: 1px solid rgba(186, 210, 255, 0.14);
+    }
+
+    .action-cluster .icon-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .action-sep {
+      width: 1px;
+      height: 16px;
+      background: rgba(186, 210, 255, 0.16);
+      margin: 0 2px;
+    }
+
     .icon-btn {
-      padding: 6px 11px;
-      min-height: 34px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
+      padding: 6px 10px;
+      min-height: 32px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--text-secondary);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: border-color var(--t-fast), color var(--t-fast), background var(--t-fast);
+      transition: border-color var(--t-fast), color var(--t-fast), background var(--t-fast), opacity var(--t-fast);
+    }
+
+    .icon-btn--image .svg-ico {
+      color: #f6ad55;
+    }
+
+    .icon-btn--file .svg-ico {
+      color: #7dd3fc;
+    }
+
+    .icon-btn--copy:not(:disabled) {
+      border-color: rgba(246, 173, 85, 0.34);
+      background: rgba(246, 173, 85, 0.12);
+      color: #fde68a;
+    }
+
+    .icon-btn--copy:hover:not(:disabled) {
+      border-color: rgba(246, 173, 85, 0.6);
+      background: rgba(246, 173, 85, 0.22);
+      color: #fff;
+    }
+
+    .icon-btn--danger:hover:not(:disabled) {
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.32);
+      color: #fecaca;
     }
 
     .icon-btn:hover:not(:disabled) {
-      border-color: rgba(246, 173, 85, 0.5);
       color: var(--text-main);
-      background: rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.09);
     }
 
     .icon-btn:disabled {
-      opacity: 0.42;
+      opacity: 0.34;
       cursor: not-allowed;
     }
 
@@ -1171,19 +1228,22 @@
           <div class="pane-footer">
             <span class="meta-info" id="charCount">0 ký tự</span>
             <div class="pane-actions">
-              <button type="button" class="icon-btn" id="imageBtn" data-i18n-title="image_tip">
-                <svg class="svg-ico" aria-hidden="true" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-                <span data-i18n="image_btn">Ảnh</span>
-              </button>
-              <button type="button" class="icon-btn" id="fileBtn" data-i18n-title="file_tip">
-                <svg class="svg-ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                <span data-i18n="file_btn">Tệp</span>
-              </button>
+              <div class="action-cluster">
+                <button type="button" class="icon-btn icon-btn--image" id="imageBtn" data-i18n-title="image_tip">
+                  <svg class="svg-ico" aria-hidden="true" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                  <span data-i18n="image_btn">Ảnh</span>
+                </button>
+                <button type="button" class="icon-btn icon-btn--file" id="fileBtn" data-i18n-title="file_tip">
+                  <svg class="svg-ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  <span data-i18n="file_btn">Tệp</span>
+                </button>
+              </div>
+              <span class="action-sep" aria-hidden="true"></span>
               <button type="button" class="icon-btn" id="speakSourceBtn" disabled>
                 <svg class="svg-ico" aria-hidden="true" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
                 <span data-i18n="speak">Đọc</span>
               </button>
-              <button type="button" class="icon-btn" id="clearBtn" disabled>
+              <button type="button" class="icon-btn icon-btn--danger" id="clearBtn" disabled>
                 <svg class="svg-ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                 <span data-i18n="clear">Xóa</span>
               </button>
@@ -1202,13 +1262,13 @@
                 <svg class="svg-ico" aria-hidden="true" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
                 <span data-i18n="speak">Đọc</span>
               </button>
-              <button type="button" class="icon-btn" id="copyBtn" disabled>
-                <svg class="svg-ico" aria-hidden="true" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                <span class="btn-label" data-i18n="copy">Sao chép</span>
-              </button>
               <button type="button" class="icon-btn" id="downloadBtn" data-i18n-title="download_tip" disabled>
                 <svg class="svg-ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span data-i18n="download">Tải về</span>
+              </button>
+              <button type="button" class="icon-btn icon-btn--copy" id="copyBtn" disabled>
+                <svg class="svg-ico" aria-hidden="true" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <span class="btn-label" data-i18n="copy">Sao chép</span>
               </button>
             </div>
           </div>
